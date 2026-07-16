@@ -1,0 +1,471 @@
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kopiku - Order</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image:url('https://wallpapers.com/images/hd/coffee-background-mxi5tjwxedm9bx0r.jpg');
+	    background-size: cover;
+	    background-position: center;
+	    background-attachment: fixed;
+	    background-repeat:no-repeat;
+            color: #3e2723; 
+        }
+
+        header {
+            background-color: #4e342e; 
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-title {
+            font-weight: bold;
+            font-size: 20px;
+            letter-spacing: 1px;
+        }
+
+        .total-item-badge {
+            background-color: #ffb300; 
+            color: #4e342e;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #e4c0a8;
+            min-height: 100vh;
+            padding-bottom: 50px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .title-section {
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: black;
+            border-bottom: 2px dashed #d7ccc8;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            padding: 25px;
+        }
+
+        .menu-card {
+            border: 1px solid #efebe9;
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: center;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 3px solid #d7ccc8;
+        }
+
+        .menu-info {
+            padding: 15px;
+        }
+
+        .menu-name {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #3e2723;
+        }
+
+        .menu-price {
+            color: #8d6e63;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            background-color: #efebe9;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .btn {
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-minus { background-color: #8d6e63; }
+        .btn-minus:hover { background-color: #6d4c41; }
+        
+        .btn-plus { background-color: #4e342e; }
+        .btn-plus:hover { background-color: #3e2723; }
+        
+        .qty-display {
+            font-weight: bold;
+            font-size: 16px;
+            min-width: 20px;
+        }
+
+            .total-section {
+            text-align: center;
+            padding: 30px 20px;
+            background-color: #fafafa;
+            border-top: 1px solid #d7ccc8;
+        }
+
+        .total-title {
+            font-size: 16px;
+            color: #795548;
+            margin-bottom: 5px;
+        }
+
+        .total-price-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: #3e2723;
+            margin-bottom: 20px;
+        }
+
+        .btn-checkout {
+            background-color: #ffb300;
+            color: #3e2723;
+            border: none;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(255, 179, 0, 0.3);
+            transition: background-color 0.2s;
+        }
+
+        .btn-checkout:hover {
+            background-color: #ffa000;
+        }
+
+        footer {
+            background-color: #3e2723;
+            color: #d7ccc8;
+            text-align: center;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+               .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(62, 39, 35, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            padding: 20px;
+            background-color: #4e342e;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #d7ccc8;
+        }
+        .modal-close:hover { color: white; }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #d7ccc8;
+            padding-bottom: 12px;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .summary-name { font-weight: bold; font-size: 15px; color: #4e342e; }
+        .summary-qty { font-size: 13px; color: #8d6e63; margin-top: 5px; }
+        .summary-subtotal { font-weight: bold; font-size: 15px; color: #3e2723; }
+
+        .modal-footer {
+            padding: 20px;
+            background-color: #fdfaf6;
+            border-top: 1px solid #d7ccc8;
+            text-align: right;
+        }
+
+        .modal-grand-total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #4e342e;
+            margin-bottom: 15px;
+        }
+
+        .btn-close-modal {
+            background-color: #8d6e63;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-close-modal:hover { background-color: #6d4c41; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-title">☕ Kopi Anti Galau</div>
+            <div class="total-item-badge" id="top-total-item">Item: 0</div>
+        </header>
+
+        <div class="title-section">
+            Menu Pilihan Kami
+        </div>
+
+        <div class="menu-grid" id="menu-container">
+            <!-- Item akan di-generate oleh JavaScript -->
+        </div>
+
+        <div class="total-section">
+            <div class="total-title">Total Pembayaran</div>
+            <div class="total-price-display" id="bottom-total-price">Rp 0</div>
+            <button class="btn-checkout" onclick="openModal()">Checkout Pesanan</button>
+        </div>
+
+        <footer>
+            Copyright © 2026 Kopiku Cafe
+        </footer>
+    </div>
+
+     <div class="modal-overlay" id="checkout-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Ringkasan Pesanan</span>
+                <span class="modal-close" onclick="closeModal()">×</span>
+            </div>
+            <div class="modal-body" id="modal-order-list">
+                <!-- Daftar pesanan masuk kesini -->
+            </div>
+            <div class="modal-footer">
+                <div class="modal-grand-total" id="modal-grand-total">Total: Rp 0</div>
+                <button class="btn-close-modal" onclick="closeModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuItems = [
+            {
+                id: 1,
+                name: "Coffe Latte",
+                price: 22000,
+                qty: 0,
+                img: "https://th.bing.com/th/id/OIP.OI6DeLhGlE1T-CeW0u2dDQHaER?w=219&h=186&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+            },
+            {
+                id: 2,
+                name: "Butter Croissant",
+                price: 22000,
+                qty: 0,
+                img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                id: 3,
+                name: "Americano",
+                price: 16000,
+                qty: 0,
+                img: "https://th.bing.com/th/id/OIP.BSP4bZJ0kWXLzrBgU_L0IQHaE8?w=298&h=199&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+            },
+		{
+                id: 4,
+                name: "Cappuccino",
+                price: 22000,
+                qty: 0,
+                img: "https://www.bing.com/th/id/OIP.fhvYPfSvv6N1iDlweNMlQQHaEo?w=193&h=135&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=ImgAns&rm=2"
+            },
+	    {
+                id: 5,
+                name: "Stick Kentang",
+                price: 15000,
+                qty: 0,
+                img: "https://th.bing.com/th/id/OIP.IsSTCw0meQZGmT3uE0iMuAHaDh?w=297&h=166&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+            },
+	     {
+                id: 6,
+                name: "Sanger Espresso",
+                price: 19000,
+                qty: 0,
+                img: "https://th.bing.com/th/id/OIP.II4_TmfBG8zTrrXPqtn6swHaD4?w=312&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+            }
+
+
+
+
+        ];
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = ''; // Kosongkan container
+
+            menuItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="menu-info">
+                        <div class="menu-name">${item.name}</div>
+                        <div class="menu-price">${formatRupiah(item.price)}</div>
+                        <div class="controls">
+                            <button class="btn btn-minus" onclick="updateQty(${index}, -1)">-</button>
+                            <span class="qty-display">${item.qty}</span>
+                            <button class="btn btn-plus" onclick="updateQty(${index}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateTotals();
+        }
+
+            function updateQty(index, change) {
+            let newQty = menuItems[index].qty + change;
+            if (newQty >= 0) { // Tidak boleh kurang dari 0
+                menuItems[index].qty = newQty;
+                renderMenu(); // Render ulang setelah data berubah
+            }
+        }
+
+        function updateTotals() {
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            menuItems.forEach(item => {
+                totalItems += item.qty;
+                totalPrice += (item.qty * item.price);
+            });
+
+            document.getElementById('top-total-item').innerText = `Item: ${totalItems}`;
+            document.getElementById('bottom-total-price').innerText = formatRupiah(totalPrice);
+        }
+
+        function openModal() {
+            const modal = document.getElementById('checkout-modal');
+            const orderList = document.getElementById('modal-order-list');
+            const modalGrandTotal = document.getElementById('modal-grand-total');
+            
+            orderList.innerHTML = ''; 
+            let grandTotal = 0;
+            let hasOrder = false;
+
+            menuItems.forEach(item => {
+                if (item.qty > 0) {
+                    hasOrder = true;
+                    let subtotal = item.qty * item.price;
+                    grandTotal += subtotal;
+
+                    orderList.innerHTML += `
+                        <div class="summary-item">
+                            <div>
+                                <div class="summary-name">${item.name}</div>
+                                <div class="summary-qty">Jumlah : ${item.qty}</div>
+                            </div>
+                            <div class="summary-subtotal">${formatRupiah(subtotal)}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (!hasOrder) {
+                orderList.innerHTML = `<div style="text-align:center; color:#888;">Anda belum memilih menu apapun.</div>`;
+            }
+
+            modalGrandTotal.innerText = `Total: ${formatRupiah(grandTotal)}`;
+            modal.style.display = 'flex'; // Tampilkan modal
+        }
+
+        function closeModal() {
+            document.getElementById('checkout-modal').style.display = 'none';
+        }
+
+        renderMenu();
+
+    </script>
+</body>
+</html>
